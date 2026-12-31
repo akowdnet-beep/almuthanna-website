@@ -1,1 +1,1 @@
-window.FIREBASE_CONFIG={apiKey:'ضع_API_KEY',authDomain:'ضع_PROJECT.firebaseapp.com',projectId:'ضع_PROJECT_ID',storageBucket:'ضع_PROJECT.appspot.com',messagingSenderId:'',appId:''};
+window.FIREBASE_CONFIG={apiKey:'AIzaSyCidZKCRDayK-LN9wcF5CpqAhoLgT1pCcg',authDomain:'almuthanna-website.firebaseapp.com',projectId:'almuthanna-website',storageBucket:'almuthanna-website.firebasestorage.app',messagingSenderId:'653504524552',appId:'1:653504524552:web:428dc54ef745b826ef3cbd'};
