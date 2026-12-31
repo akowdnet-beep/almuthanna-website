@@ -1,0 +1,38 @@
+name: patch3
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch logo and firebase config
+        run: |
+          python3 << 'PY'
+          import pathlib
+          def patch(name,pairs):
+              p=pathlib.Path(name);s=p.read_text()
+              for a,b in pairs:
+                  if b not in s:
+                      assert a in s,(name,a)
+                      s=s.replace(a,b,1)
+              p.write_text(s)
+          patch('site-data.js',[('slogan:',"logo:'assets/logo.webp',slogan:")])
+          patch('app.js',[('document.title=s.name;',"document.title=s.name;if(s.logo){document.querySelectorAll('.brand img,.logo-card img').forEach(function(i){i.src=s.logo});var ic=document.querySelector('link[rel=icon]');if(ic)ic.href=s.logo;}")])
+          patch('admin.js',[("['slogan'","['logo','رابط الشعار'],['slogan'")])
+          p=pathlib.Path('admin.js');s=p.read_text()
+          if 'function logoUpload' not in s:
+              s+="\nfunction logoUpload(){var box=document.getElementById('fields');if(!box||document.getElementById('logoFile')||!box.children.length)return;var d=document.createElement('div');d.className='field';d.innerHTML='<label>رفع شعار جديد للموقع</label><input type=file accept=image/* id=logoFile><img id=logoPrev alt=الشعار style=max-width:240px;display:block;background:#fff;border-radius:12px;padding:8px><small>بعد اختيار الشعار اضغط حفظ ونشر ليظهر في الموقع.</small>';box.appendChild(d);var prev=d.querySelector('#logoPrev');prev.src=site.logo||'assets/logo.webp';d.querySelector('#logoFile').onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var img=new Image();img.onload=function(){var c=document.createElement('canvas');var sc=Math.min(1,800/img.width);c.width=img.width*sc;c.height=img.height*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);site.logo=c.toDataURL('image/webp',0.85);prev.src=site.logo;var inp=document.querySelector('[data-field=logo]');if(inp)inp.value=site.logo;var b=document.querySelector('.brand img');if(b)b.src=site.logo;alert('تم تجهيز الشعار الجديد، اضغط حفظ ونشر.');};img.src=r.result;};r.readAsDataURL(f);};}\nnew MutationObserver(logoUpload).observe(document.getElementById('fields'),{childList:true});\n"
+              p.write_text(s)
+          pathlib.Path('firebase-config.js').write_text("window.FIREBASE_CONFIG={apiKey:'AIzaSyCidZKCRDayK-LN9wcF5CpqAhoLgT1pCcg',authDomain:'almuthanna-website.firebaseapp.com',projectId:'almuthanna-website',storageBucket:'almuthanna-website.firebasestorage.app',messagingSenderId:'653504524552',appId:'1:653504524552:web:428dc54ef745b826ef3cbd'};\n")
+          print('patched')
+          PY
+          node --check admin.js && node --check app.js && node --check site-data.js && node --check firebase-config.js
+          rm -f .github/workflows/patch3.yml .github/workflows/patch2.yml .github/workflows/patch-logo.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Add logo upload in admin and Firebase config" || echo "no changes"
+          git push
