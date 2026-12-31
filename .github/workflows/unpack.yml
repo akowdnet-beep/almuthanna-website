@@ -1,0 +1,23 @@
+name: unpack
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack site
+        run: |
+          set -e
+          unzip -o almuthanna-website.zip
+          if [ -d almuthanna-website ]; then cp -a almuthanna-website/. .; rm -rf almuthanna-website; fi
+          mkdir -p assets
+          for f in media-generation-*.webp; do [ -f "$f" ] && mv -f "$f" assets/logo.webp; done
+          rm -f almuthanna-website.zip .github/workflows/unpack.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish site contents at root with approved logo" || echo "no changes"
+          git push
